@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "한국 판례 정리 + OX 지문 오픈 데이터셋",
   "scripts": {
-    "validate": "node scripts/validate.js"
+    "validate": "node scripts/validate.js",
+    "build:skill": "node scripts/build-skill.js"
   },
   "license": "MIT",
   "dependencies": {

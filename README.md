@@ -1,7 +1,28 @@
-# 판례 카드 오픈 데이터셋
+# 판례 카드 오픈 데이터셋 + 사례 분석기
 
-로스쿨생과 수험생이 함께 만드는 **한국 판례 정리 + OX 지문** 데이터셋이에요.
-판례 하나가 마크다운 파일 하나라서, 코딩을 몰라도 GitHub 웹에서 바로 기여할 수 있어요.
+로스쿨생과 수험생이 함께 만드는 **한국 판례 정리 + 쟁점 카드** 데이터셋과, 그 데이터로 동작하는 **사례 분석기**예요.
+판례 하나, 쟁점 하나가 각각 마크다운 파일 하나라서, 코딩을 몰라도 GitHub 웹에서 바로 기여할 수 있어요.
+
+## 사례 분석기
+
+사실관계를 넣으면 다음을 정리해 줘요.
+
+1. 당사자·시간순 사건·법률관계·청구 구조
+2. 쟁점표 (쟁점 · 근거조문 · 핵심 사실 · 관련 판례 · 결론 방향)
+3. 쟁점별 답안 (문제의 소재 → 관련 법리 → 사안의 적용 → 결론)
+4. 결론을 바꿀 수 있는 빠진 사실
+5. 인용 판례 목록 (데이터셋 / 원문 확인 / 확인 필요 표시)
+
+지금은 **Claude 스킬**로 동작해요.
+
+```bash
+npm install
+npm run build:skill   # → dist/kr-case-analyzer.skill
+```
+
+만들어진 `kr-case-analyzer.skill`을 Claude에 스킬로 추가하고 "사례 분석해줘"라고 하면 돼요. 국가법령정보 판례 검색 도구가 연결돼 있으면 데이터셋 밖의 판례도 원문을 확인해서 찾아요.
+
+분석 절차는 [`prompts/analyze.md`](prompts/analyze.md)에 AI 도구와 무관한 형태로 따로 두었어요. 나중에 웹앱을 만들 때 이 절차와 `dist/knowledge.json`을 그대로 쓸 수 있어요.
 
 ## 무엇이 들어 있나요
 
@@ -28,9 +49,26 @@
 | 불법행위 · 소멸시효 | [2023다285162](cases/civil/2023다285162.md) (전합) | 제766조 기산점, 권리행사의 객관적·합리적 기대가능성 |
 | 불법행위 · 국가배상 | [2024다202935](cases/civil/2024다202935.md) | 재심 면소판결과 인과관계, 전합 기준의 후속 적용 |
 
+## 쟁점 카드
+
+| id | 쟁점 | 대표판례 |
+|---|---|---|
+| [civil-741-performance](issues/civil/civil-741-performance.md) | 급부부당이득의 성립 | 2024다257362 |
+| [civil-744-moral](issues/civil/civil-744-moral.md) | 도의관념에 적합한 비채변제 | 2024다257362 |
+| [civil-746-illegal](issues/civil/civil-746-illegal.md) | 불법원인급여 | 2024다292464 |
+| [civil-756-employment](issues/civil/civil-756-employment.md) | 사용자책임 — 사용관계 | 2021다283834 |
+| [civil-756-scope](issues/civil/civil-756-scope.md) | 사용자책임 — 사무집행관련성과 피해자의 악의·중과실 | 2022다281378 |
+| [civil-760-contribution](issues/civil/civil-760-contribution.md) | 공동불법행위자(의 보험자) 사이의 구상 | 2024다249729 |
+| [civil-766-prescription](issues/civil/civil-766-prescription.md) | 불법행위 손해배상청구권의 소멸시효 기산점 | 2023다285162, 2024다202935 |
+
 ## 폴더 구조
 
 ```
+issues/
+  _TEMPLATE.md        ← 새 쟁점은 이 양식을 복사해서 써요
+  civil/              ← 민법 쟁점 카드
+prompts/analyze.md    ← 사례 분석 절차 (AI 도구와 무관)
+skill/                ← Claude 스킬 설정
 cases/
   _TEMPLATE.md        ← 새 판례는 이 양식을 복사해서 써요
   civil/              ← 민법
@@ -38,6 +76,7 @@ cases/
   constitutional/     ← 헌법
   civil-procedure/    ← 민사소송법
 scripts/validate.js   ← 형식 자동 검사
+scripts/build-skill.js ← 스킬 패키지 빌드
 ```
 
 ## 기여하기
@@ -47,6 +86,8 @@ scripts/validate.js   ← 형식 자동 검사
 ## 앞으로 계획
 
 - [ ] 민법(채권각론·물권법) 판례 50건
+- [ ] 쟁점 카드 늘리기 (사무관리, 공작물책임, 과실상계 등)
+- [ ] 사례 분석기 웹앱 (API 키 입력 방식)
 - [ ] 판례 검색·OX 퀴즈 웹앱
 - [ ] 형법·민사소송법 폴더 채우기
 

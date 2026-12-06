@@ -59,8 +59,40 @@ for (const file of files) {
   }
 }
 
+// ── 쟁점 카드 검사 ─────────────────────────────────
+const ISSUES_DIR = path.join(__dirname, "..", "issues");
+const ISSUE_REQUIRED = ["id", "쟁점", "분야", "체계", "근거조문", "요건", "효과", "신호"];
+const issueFiles = fs.existsSync(ISSUES_DIR) ? walk(ISSUES_DIR) : [];
+const issueIds = new Map();
+const issueDocs = [];
+
+for (const file of issueFiles) {
+  const rel = path.relative(process.cwd(), file);
+  const fail = (msg) => { console.error(`✗ ${rel}: ${msg}`); errors++; };
+  let d;
+  try {
+    d = matter(fs.readFileSync(file, "utf8")).data;
+  } catch (e) {
+    fail(`머리말(YAML)을 읽을 수 없어요 — ${e.message}`);
+    continue;
+  }
+  for (const k of ISSUE_REQUIRED) if (d[k] === undefined || d[k] === "" || (Array.isArray(d[k]) && !d[k].length)) fail(`필수 항목 '${k}'이(가) 비어 있어요`);
+  if (d.id && !/^[a-z0-9-]+$/.test(d.id)) fail(`id는 영문 소문자·숫자·하이픈만 써요: ${d.id}`);
+  if (d.id && path.basename(file, ".md") !== d.id) fail(`파일 이름이 id와 달라요 (${d.id}.md 이어야 해요)`);
+  if (d.id && issueIds.has(d.id)) fail(`이미 있는 쟁점 id예요: ${issueIds.get(d.id)}`);
+  if (d.id) issueIds.set(d.id, rel);
+  if (d["분야"] && !FIELDS.includes(d["분야"])) fail(`분야는 ${FIELDS.join("/")} 중 하나여야 해요`);
+  for (const k of ["근거조문", "요건", "효과", "신호", "판례", "관련쟁점"]) if (d[k] !== undefined && !Array.isArray(d[k])) fail(`'${k}'은(는) 목록(- 항목) 형식이어야 해요`);
+  for (const law of d["근거조문"] || []) if (!/제\d+조/.test(law)) fail(`근거조문 형식이 이상해요: ${law} (예: 민법 제750조)`);
+  for (const n of d["판례"] || []) if (!seen.has(String(n))) fail(`판례 ${n}의 카드가 cases/에 없어요. 판례 카드를 먼저 추가해 주세요`);
+  issueDocs.push({ rel, d });
+}
+for (const { rel, d } of issueDocs) {
+  for (const id of d["관련쟁점"] || []) if (!issueIds.has(id)) { console.error(`✗ ${rel}: 관련쟁점 '${id}'이(가) 없어요`); errors++; }
+}
+
 if (errors) {
   console.error(`\n${files.length}개 파일 중 문제 ${errors}건`);
   process.exit(1);
 }
-console.log(`✓ 판례 ${files.length}건 모두 통과`);
+console.log(`✓ 판례 ${files.length}건, 쟁점 ${issueFiles.length}개 모두 통과`);

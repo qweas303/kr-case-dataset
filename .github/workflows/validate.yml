@@ -15,3 +15,8 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm run validate
+      - run: npm run build:skill
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kr-case-analyzer-skill
+          path: dist/kr-case-analyzer.skill
