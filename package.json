@@ -1,0 +1,12 @@
+{
+  "name": "kr-case-dataset",
+  "version": "1.0.0",
+  "description": "한국 판례 정리 + OX 지문 오픈 데이터셋",
+  "scripts": {
+    "validate": "node scripts/validate.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "gray-matter": "^4.0.3"
+  }
+}
